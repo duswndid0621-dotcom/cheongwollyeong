@@ -17,8 +17,8 @@ const BOTTOM_SHADE_COLOR := Color(0.05, 0.035, 0.03)   # 그늘 색 (아주 어�
 const BOTTOM_SHADE_MAX := 0.92     # 맨 아래에서 가장 어두울 때의 진하기 (0~1, 1이면 완전히 가린다)
 const LETTERBOX_H := LETTERBOX_TOP_H   # (UI가 목표 창 위치를 맞출 때 쓰는 값)
 const WALK_SPEED := 170.0
-const RUN_SPEED := 306.0      # 2.3: 걷기의 1.8배 (추격 중에만)
-const CHASER_SPEED := 306.0   # 2.3: 걷기의 1.8배 (닿을 듯 말 듯 따라붙지만, 잡지는 않는다)
+const RUN_SPEED := 425.0      # 3.0: 걷기의 2.5배 (추격 중에만) — 2.3 에선 306
+const CHASER_SPEED := 425.0   # 3.0: 달리기와 같은 빠르기 (닿을 듯 말 듯 따라붙지만, 잡지는 않는다)
 const RIDE_SPEED := 285.0
 const INTERACT_RANGE := 85.0
 const HORSE_RANGE := 120.0
@@ -849,7 +849,7 @@ func _animate_player(moved: float, delta: float) -> void:
 	_moving = moved > 0.05 and _turn_t <= 0
 	if _moving:
 		# 한 장면당 이동 거리: 걷기 5장이 한 걸음 주기, 말은 5장이 한 번 뛰는 주기
-		var per := 34.0 if mounted else (17.0 if not _running else 20.0)
+		var per := 34.0 if mounted else (17.0 if not _running else 23.0)
 		_anim_t += moved / per
 	elif _vx == 0:
 		_anim_t = 0.0
@@ -859,7 +859,9 @@ func _animate_player(moved: float, delta: float) -> void:
 			if now % 5 == 0 or now % 5 == 2:
 				Audio.sfx("hoof" if now % 5 == 0 else "hoof2", -10, randf_range(0.92, 1.08))
 		elif now % 5 == 1 or now % 5 == 4:
-			Audio.sfx("step", -14 if not _running else -10, randf_range(0.9, 1.1) * (1.15 if _running else 1.0))
+			Audio.sfx("step", -14 if not _running else -6, randf_range(0.9, 1.1) * (1.25 if _running else 1.0))
+			if _running:
+				_run_dust()
 	_apply_player_look()
 	# 숨쉬기: 서 있을 때 아주 조금 위아래로
 	_breath += delta
@@ -869,9 +871,33 @@ func _animate_player(moved: float, delta: float) -> void:
 		_psprite.scale = Vector2(0.5, 0.5)
 	if pose == "":
 		_psprite.position = Vector2.ZERO
+		_psprite.rotation = 0.0
+		if _running and _moving and not mounted:
+			# 3.0: 달릴 때 — 통통 튀고 앞으로 살짝 기운다
+			_psprite.position = Vector2(0, -absf(sin(_anim_t * PI * 0.4)) * 7.0)
+			_psprite.rotation = 0.07 * facing
 	elif _bench_dy > 0.0 and pose in ["sit", "lie"]:
 		_psprite.position = Vector2(0, -_bench_dy)
 	_horse.position = Vector2(horse_x, GROUND_Y)
+
+## 3.0: 달릴 때 발밑에서 흙먼지가 툭툭 튄다
+func _run_dust() -> void:
+	var t := _tex_of("res://assets/scenery/fx_puff_px.png")
+	var d := Sprite2D.new()
+	d.texture = t
+	d.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	d.region_enabled = true
+	d.region_rect = Rect2(0, 0, t.get_width() / 4.0, t.get_height())
+	d.position = Vector2(px - facing * 18.0, GROUND_Y - 6.0)
+	d.modulate = Color(0.55, 0.47, 0.38, 0.75)
+	d.scale = Vector2(2.0, 2.0)
+	d.z_index = 4
+	_world.add_child(d)
+	var tw := create_tween()
+	tw.tween_property(d, "position", d.position + Vector2(-facing * 34.0, -14.0), 0.45).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(d, "scale", Vector2(3.2, 3.2), 0.45)
+	tw.parallel().tween_property(d, "modulate:a", 0.0, 0.45)
+	tw.tween_callback(d.queue_free)
 
 func _update_companion(delta: float) -> void:
 	if _seo == null:
@@ -952,10 +978,11 @@ var _bench_dy := 0.0
 var _prev_px := -1.0    # 평상에 앉았을 때 올려 그릴 높이   # 0 이상이면 카메라가 그 자리를 비춘다 (뒤돌아보기 등)
 
 func _update_camera(snap: bool) -> void:
-	var target := _cam_clamp(px - 640 + facing * 110)
+	var lead := 230.0 if _running else 110.0   # 3.0: 달릴 땐 앞을 더 보여 준다
+	var target := _cam_clamp(px - 640 + facing * lead)
 	if _cam_hold >= 0.0:
 		target = _cam_clamp(_cam_hold)
-	cam_x = target if snap else lerpf(cam_x, target, clampf(get_process_delta_time() * 3.0, 0, 1))
+	cam_x = target if snap else lerpf(cam_x, target, clampf(get_process_delta_time() * (4.5 if _running else 3.0), 0, 1))
 	var cx := roundf(cam_x)
 	for pair in _layers:
 		pair[0].position.x = -roundf(cx * pair[1])
@@ -1675,6 +1702,25 @@ func red_flash(times := 3, a := 0.6) -> void:
 		_red.color.a = 0.0
 		await get_tree().create_timer(0.12).timeout
 
+## 뒤에 숨을 나무 (인물 뒤 층): [lo, hi] 사이에서 want에 가장 가까운 나무의 x. 없으면 NAN.
+func _cover_tree_x(lo: float, hi: float, want: float) -> float:
+	var best := NAN
+	for pair in _layers:
+		if pair[1] != 1.0 or pair[0].z_index > -10:
+			continue
+		for c in pair[0].get_children():
+			if not (c is Sprite2D) or not c.visible or c.texture == null:
+				continue
+			var path: String = c.texture.resource_path.get_file()
+			if not (path.begins_with("tree") or path.begins_with("maple") or path.begins_with("pine")):
+				continue
+			var x: float = c.position.x + pair[0].position.x + cam_x
+			if x < lo or x > hi:
+				continue
+			if is_nan(best) or absf(x - want) < absf(best - want):
+				best = x
+	return best
+
 ## 괴물에게 당하는 장면 → 「길을 잃었다」 → 다시하기 / 타이틀로
 func _attack(kind: String) -> void:
 	Audio.stop_music(0.1)
@@ -2321,23 +2367,25 @@ func handle_event(name: String) -> void:
 		"chase_start":
 			_start_chase()
 		"scarecrow_show":
-			# 어둠 속에서 스르륵 — 땅에서 배어 나오듯 천천히 드러난다 (그림은 원래 오른쪽을 본다)
-			var m := _anim_sprite(MON_DIR + "scarecrow_%d.png", 1, 0.0, px - 620, false, 5)
+			# 3.0: 컷씬처럼 — 화면 왼쪽 밖 어둠 속에서 천천히 걸어 나온다 (그림은 원래 오른쪽을 본다)
+			await get_tree().create_timer(0.5).timeout   # 카메라가 뒤를 돌아본 쪽으로 자리 잡을 때까지
+			var left_edge := cam_x + 640.0 - 640.0 / CAM_ZOOM
+			var m := _anim_sprite(MON_DIR + "scarecrow_%d.png", 8, 5.0, left_edge - 160.0, false, 5)
 			var sp: Sprite2D = m.sprite
-			var base := sp.scale
-			sp.modulate = Color(0.2, 0.18, 0.22, 0.0)
-			sp.scale = base * Vector2(1.0, 0.25)
-			sp.position.y = GROUND_Y + 40
+			sp.modulate = Color(0.25, 0.23, 0.28, 1.0)
 			_mons_named["scarecrow"] = m
-			Audio.sfx("scratch", -6, 0.6)
-			Audio.sfx("whisper", -10, 0.7)
+			Audio.sfx("scratch", -8, 0.6)
 			var tw := create_tween()
-			tw.tween_property(sp, "modulate", Color(0.75, 0.72, 0.75, 0.8), 1.6).set_ease(Tween.EASE_OUT)
-			tw.parallel().tween_property(sp, "scale", base, 1.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
-			tw.parallel().tween_property(sp, "position:y", GROUND_Y, 1.6).set_ease(Tween.EASE_OUT)
-			tw.parallel().tween_property(sp, "position:x", px - 430, 1.6)   # 2.3: 속도가 같아져서(1.8배) 처음부터 화면 안에 보이게 조금 더 가까이
-			tw.tween_property(sp, "modulate", Color.WHITE, 0.4)
+			tw.tween_property(sp, "position:x", px - 430, 4.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+			tw.parallel().tween_property(sp, "modulate", Color(0.8, 0.77, 0.8, 1.0), 4.2)
+			for k in 4:
+				get_tree().create_timer(0.6 + k * 0.95).timeout.connect(func(): Audio.sfx("scratch", -12, randf_range(0.5, 0.7)))
 			await _tw_wait(tw)
+			m.fps = 0.0
+			_set_tex(sp, m.fmt % 0)
+			var tw2 := create_tween()
+			tw2.tween_property(sp, "modulate", Color.WHITE, 0.4)
+			await _tw_wait(tw2)
 		"seo_ghost":
 			# 거울 속에서 본 문경이가, 잠깐 빈자리에 앉아 있다
 			# 2.2: 주인공 바로 뒤(등 쪽)에 선 채로, 다른 물건에 가리지 않게
@@ -2385,19 +2433,25 @@ func handle_event(name: String) -> void:
 				await _tw_wait(tw)
 				_cam_hold = -1.0
 		"jangsan_peek":
-			# 첫 등장은 그림자뿐: 화면 가운데쯤 수풀 뒤에서 스르륵 나타나, 왼쪽으로 빠르게 사라진다 (약 1.5초)
-			var m := _anim_sprite(MON_DIR + "jangsan_%d.png", 3, 6.0, cam_x + 780, true, -25)
+			# 첫 등장은 그림자뿐: 화면 왼쪽 끝과 가운데의 딱 중간에서 스르륵 나타나, 왼쪽 나무 뒤로 슥 사라진다
+			var left_edge := cam_x + 640.0 - 640.0 / CAM_ZOOM     # 화면 왼쪽 끝 (세상 좌표)
+			var quarter := cam_x + 640.0 - 320.0 / CAM_ZOOM       # 왼쪽 끝과 가운데 사이
+			var tree_x := _cover_tree_x(left_edge + 30.0, quarter + 40.0, quarter)
+			var start_x := quarter
+			if not is_nan(tree_x):
+				start_x = tree_x + 60.0     # 나무 바로 오른편에서 나타나
+			var end_x := left_edge - 220.0  # 나무 뒤를 지나 화면 왼쪽 밖으로 완전히 빠져나간다
+			var m := _anim_sprite(MON_DIR + "jangsan_%d.png", 3, 6.0, start_x, true, -25)
 			var sp: Sprite2D = m.sprite
 			sp.modulate = Color(0.02, 0.02, 0.04, 0.0)
 			sp.scale = Vector2(0.4, 0.4)
-			sp.position.y = GROUND_Y - 6
+			sp.position.y = GROUND_Y - 26   # 나무 밑동보다 뒤(위)에 서서, 아래로 삐져나오지 않게
 			Audio.sfx("whisper", -6, 0.9)
 			var tw := create_tween()
-			tw.tween_property(sp, "modulate:a", 0.92, 0.5).set_ease(Tween.EASE_OUT)
-			tw.parallel().tween_property(sp, "position:x", cam_x + 720, 0.5)
-			tw.tween_property(sp, "position:x", cam_x + 330, 0.75).set_ease(Tween.EASE_IN)
-			tw.tween_property(sp, "position:x", cam_x + 180, 0.35)
-			tw.parallel().tween_property(sp, "modulate:a", 0.0, 0.35)
+			tw.tween_property(sp, "modulate:a", 0.9, 0.6).set_ease(Tween.EASE_OUT)
+			tw.parallel().tween_property(sp, "position:x", start_x - 15.0, 0.6)
+			tw.tween_interval(0.25)
+			tw.tween_property(sp, "position:x", end_x, 1.0).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
 			await _tw_wait(tw)
 			_kill_mon(m)
 		"ghost_prints":
