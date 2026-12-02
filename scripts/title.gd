@@ -37,29 +37,44 @@ func _ready() -> void:
 	add_child(moon)
 	_add_leaves()
 	_add_mist()
-	# 제목
-	var title := HBoxContainer.new()
-	title.alignment = BoxContainer.ALIGNMENT_CENTER
-	title.size = Vector2(1280, 120)
-	title.position = Vector2(0, 178)
-	title.add_theme_constant_override("separation", 22)
+	# 제목 — 3.0: 붓글씨 「青月嶺」 그림으로 바꿈 (assets/ui/title_logo.png)
+	var title := Control.new()
+	title.size = Vector2(1280, 300)
+	title.position = Vector2.ZERO
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(title)
-	var t1 := Label.new()
-	t1.text = "청월령"
-	t1.add_theme_font_override("font", Game.font_title)
-	t1.add_theme_font_size_override("font_size", 92)
-	_title_style(t1)
-	title.add_child(t1)
-	var t2 := Label.new()
-	t2.text = "青月嶺"
-	t2.add_theme_font_override("font", Game.font_title)
-	t2.add_theme_font_size_override("font_size", 40)
-	t2.size_flags_vertical = Control.SIZE_SHRINK_END
-	_title_style(t2)
-	var t2wrap := MarginContainer.new()
-	t2wrap.add_theme_constant_override("margin_bottom", 18)
-	t2wrap.add_child(t2)
-	title.add_child(t2wrap)
+	var logo_tex: Texture2D = load("res://assets/ui/title_logo.png")
+	var lw := 560.0
+	var lh := lw * logo_tex.get_height() / logo_tex.get_width()
+	var lpos := Vector2(640 - lw / 2, 150)
+	# 그림자 (글씨를 배경에서 띄운다)
+	for off in [Vector2(0, 6), Vector2(3, 4), Vector2(-3, 4)]:
+		var sh := TextureRect.new()
+		sh.texture = logo_tex
+		sh.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		sh.stretch_mode = TextureRect.STRETCH_SCALE
+		sh.size = Vector2(lw, lh)
+		sh.position = lpos + off
+		sh.modulate = Color(0.03, 0.03, 0.08, 0.55)
+		title.add_child(sh)
+	var logo := TextureRect.new()
+	logo.texture = logo_tex
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_SCALE
+	logo.size = Vector2(lw, lh)
+	logo.position = lpos
+	title.add_child(logo)
+	# 한글 읽기 (작게)
+	var sub := Label.new()
+	sub.text = "청  월  령"
+	sub.size = Vector2(1280, 40)
+	sub.position = Vector2(0, lpos.y + lh + 4)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.add_theme_font_override("font", Game.font_title)
+	sub.add_theme_font_size_override("font_size", 28)
+	_title_style(sub)
+	sub.modulate.a = 0.85
+	title.add_child(sub)
 	title.modulate.a = 0
 	# 메뉴
 	_menu_box = Control.new()

@@ -3,6 +3,8 @@ extends Node2D
 
 const GROUND_Y := 566.0   # 3.0: 캐릭터가 서는 선 10px 더 내림 (2.3: 556)
 const FLAME_Y := 416.0
+const NPC_WALK_SPEED := 40.0       # 3.0: 할머니 등 돌아다니는 NPC 걷는 속도(px/초)
+const NPC_STEP_PX := 6.5           # 3.0: NPC가 이만큼(px) 움직일 때마다 걷기 그림 1장 넘김 (작을수록 발이 빨라짐)
 const VIEW_SHIFT := 40.0           # 3.0: 화면 전체를 위로 끌어올리는 양(px). 늘리면 땅이 넓어지고 하늘이 줄어든다 (0~170)
 const LETTERBOX_TOP_H := 0.0       # 3.0: 위쪽 검은 띠 두께(px). 0이면 없음 (하늘은 가리지 않는다)
 const LETTERBOX_BOTTOM_H := 0.0    # 3.0: 아래쪽 완전 검은 띠 두께(px). 0이면 없음 (지금은 아래 그늘을 쓴다)
@@ -38,6 +40,8 @@ var _black: ColorRect
 var _red: ColorRect
 var _fx_layer: CanvasLayer
 var _prompt: Label
+var _key_e: Sprite2D   # 3.0: 가까이 가면 뜨는 픽셀 E 키
+var _key_r: Sprite2D   # 3.0: 말 근처에서 뜨는 R 키
 var _lights: Array = []
 var _scene := {}          # 배경 장면 정보
 var _view: AreaView
@@ -190,6 +194,17 @@ func _build_view() -> void:
 	_prompt.size = Vector2(300, 30)
 	_prompt.visible = false
 	glow_layer.add_child(_prompt)
+	# 3.0: 긴 안내 글자 대신, 상호작용할 수 있는 곳 위에 픽셀 키 모양을 띄운다
+	_key_e = Sprite2D.new()
+	_key_e.texture = _tex_of("res://assets/ui/key_e.png")
+	_key_e.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_key_e.offset = Vector2(0, -24)   # 그림 아래 끝(화살표 끝)이 기준점
+	_key_e.z_index = 41
+	_key_e.visible = false
+	_world.add_child(_key_e)
+	_key_r = _key_e.duplicate()
+	_key_r.texture = _tex_of("res://assets/ui/key_r.png")
+	_world.add_child(_key_r)
 	_fx_layer = CanvasLayer.new()
 	_fx_layer.layer = 40
 	add_child(_fx_layer)
@@ -632,7 +647,7 @@ func _intro() -> void:
 		await _tw_wait(tw)
 		UI.show_location(A.name)
 		await get_tree().create_timer(0.8).timeout
-		await UI.show_keys()     # 2.5 이후: 처음 시작할 때 조작 방법을 보여 준다
+		# 3.0: 시작할 때 조작 방법 창은 띄우지 않는다 (메뉴·F1 로는 볼 수 있음)
 		await UI.run("gotaek_start")
 	elif pend.has("card"):
 		_black.color.a = 1.0
@@ -863,9 +878,10 @@ func _update_npcs(delta: float) -> void:
 				_set_tex(sp, CHAR_DIR + d.sprite + "_front.png")
 				sp.flip_h = false
 			else:
-				var nx: float = e.node.position.x + e.wdir * 34.0 * delta
+				# 3.0: 슬로모션처럼 보이지 않게 — 조금 더 빠르게, 걸음은 잰걸음으로 (34px/s·14px당 1장 → 40px/s·6.5px당 1장)
+				var nx: float = e.node.position.x + e.wdir * NPC_WALK_SPEED * delta
 				e.node.position.x = nx
-				e.wt = e.get("wt", 0.0) + 34.0 * delta / 14.0
+				e.wt = e.get("wt", 0.0) + NPC_WALK_SPEED * delta / NPC_STEP_PX
 				var a := _actor(d.sprite, "", false, true, e.wt, int(e.wdir))
 				_set_tex(sp, a[0]); sp.flip_h = a[1]
 				if absf(nx - e.home) > r:
@@ -1127,7 +1143,7 @@ func _update_marks() -> void:
 			var t := Time.get_ticks_msec() / 1000.0
 			m.position = Vector2(it.x, GROUND_Y - top - (40.0 if mounted and it.kind == "obj" else 0.0) + sin(t * 3.0 + it.x * 0.01) * 5.0)
 			# 바로 앞에 와서 E 안내가 뜨면 표시는 살짝 흐리게
-			var target := 0.35 if (not near.is_empty() and near.x == it.x) else 1.0
+			var target := 0.0 if (not near.is_empty() and near.x == it.x) else 1.0   # 3.0: E 키가 대신 뜬다
 			m.modulate.a = move_toward(m.modulate.a, target, get_process_delta_time() * 3.0)
 			if it.kind == "obj":
 				m.scale = Vector2.ONE * (1.0 + 0.08 * sin(t * 5.0))
@@ -1140,23 +1156,30 @@ func _update_marks() -> void:
 				_marks.erase(key)
 
 func _update_prompt() -> void:
+	# 3.0: "E  장독대 살펴보기" 글자 대신 픽셀 키(E / R)를 대상 위에 띄운다
+	_prompt.visible = false
 	if locked or UI.busy or UI.overlay != "" or not _chase.is_empty():
-		_prompt.visible = false
+		_key_e.visible = false
+		_key_r.visible = false
 		return
+	var t := Time.get_ticks_msec() / 1000.0
+	var bob := roundf(sin(t * 4.0) * 3.0)
 	var it := _nearest()
-	var lines := []
-	if not it.is_empty():
-		lines.append("E  " + it.label)
+	if it.is_empty():
+		_key_e.visible = false
+	else:
+		var top := 215.0 if it.kind in ["npc", "seo", "horse"] else (195.0 if it.kind == "obj" else 195.0)   # 물건은 캐릭터 갓과 겹치지 않게 조금 높게
+		if it.has("data") and it.data is Dictionary and it.data.has("mark_y"):
+			top = maxf(top, float(it.data.mark_y))
+		if mounted:
+			top += 40.0
+		_key_e.position = Vector2(roundf(it.x), GROUND_Y - top + 24.0 + bob)
+		_key_e.visible = true
 	if A.horse and horse_x >= 0 and not mounted and _horse.visible and absf(horse_x - px) < HORSE_RANGE and Game.flag("talked_seo"):
-		lines.append("R  말에 타기")
-	if lines.is_empty():
-		_prompt.visible = false
-		return
-	_prompt.text = "    ".join(lines)
-	_prompt.size = Vector2(420, 30)
-	var x: float = it.x if not it.is_empty() else horse_x
-	_prompt.position = Vector2(x - cam_x - 210, GROUND_Y - (250 if mounted else 205))
-	_prompt.visible = true
+		_key_r.position = Vector2(roundf(horse_x), GROUND_Y - 215.0 + 24.0 + bob)
+		_key_r.visible = not (_key_e.visible and absf(_key_e.position.x - horse_x) < 50.0)
+	else:
+		_key_r.visible = false
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not _ready_done or locked or UI.busy or UI.overlay != "":
@@ -1270,9 +1293,11 @@ func _toggle_horse() -> void:
 	store_position()
 
 func _refresh_hints() -> void:
-	var h := ["← →  이동", "E  살펴보기"]
-	if not _chase.is_empty():
-		h = ["← →  이동", "Shift  달리기"]
+	# 3.0: 오른쪽 아래 조작 안내는 쫓길 때(Shift 달리기)만 보여 준다
+	if _chase.is_empty():
+		UI.set_hints("")
+		return
+	var h := ["← →  이동", "Shift  달리기"]
 	if A.horse and Game.flag("talked_seo") and _pp == "choi_heon" and not A.get("forced_ride", false):
 		h.append("R  말")
 	if Game.has_item("map"):
@@ -1774,7 +1799,7 @@ func handle_event(name: String) -> void:
 		print("[ev] ", name)
 	match name:
 		"hint_move":
-			UI.toast("← →  이동      E  살펴보기 · 말 걸기", 4.5)
+			pass   # 3.0: 시작 안내 글자 없앰 (E 키가 대상 위에 직접 뜬다)
 		"hint_horse":
 			UI.toast("R  말에 타기 · 내리기", 4.5)
 			_refresh_hints()
@@ -2747,7 +2772,7 @@ func _walk_away(nid: String) -> void:
 		t += get_process_delta_time()
 		node.position.x = start - 60.0 * t
 		# 왼쪽(경주 쪽)으로 걸어간다: 왼쪽을 보는 걷기 그림 (없으면 오른쪽 그림을 뒤집음)
-		var a := _actor(d.sprite, "", false, true, t * 60.0 / 14.0, -1)
+		var a := _actor(d.sprite, "", false, true, t * 60.0 / 9.0, -1)   # 3.0: 걸음 빠르게 (14 → 9px당 1장)
 		_set_tex(sp, a[0]); sp.flip_h = a[1]
 		node.modulate.a = clampf((4.5 - t) / 1.5, 0.0, 1.0)
 		await get_tree().process_frame
