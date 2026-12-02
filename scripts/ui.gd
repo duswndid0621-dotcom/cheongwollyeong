@@ -175,7 +175,11 @@ func _obj_slide_in() -> void:
 	_obj.visible = true
 	_obj.reset_size()
 	var w := _obj.get_combined_minimum_size().x
-	var end := Vector2(1280 - 24 - w, 22)
+	var top := 22.0
+	if is_instance_valid(field) and field.get("LETTERBOX_H") != null:
+		if field.LETTERBOX_H > 0.0:
+			top = field.LETTERBOX_H + 12.0   # 3.0: 위쪽 검은 띠가 있으면 그 바로 아래
+	var end := Vector2(1280 - 24 - w, top)
 	_obj.position = end + Vector2(40, 0)
 	_obj.modulate = Color(1.4, 1.25, 0.9, 0.0)
 	var tw := create_tween()

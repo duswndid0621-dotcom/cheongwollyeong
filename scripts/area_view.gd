@@ -19,7 +19,7 @@ extends Node2D
 		show_markers = v
 		queue_redraw()
 
-const GROUND_Y := 556.0
+const GROUND_Y := 566.0
 const GROUND_TOP := 517.0
 
 func _ready() -> void:

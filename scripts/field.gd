@@ -1,8 +1,16 @@
 extends Node2D
 ## 필드: 지역 하나를 그리고, 이동·말 타기·상호작용·자동 이벤트·도깨비불·추격·괴물 연출을 처리한다.
 
-const GROUND_Y := 556.0   # 2.3: 그라운드 라인 8px(약 2mm) 내림
+const GROUND_Y := 566.0   # 3.0: 캐릭터가 서는 선 10px 더 내림 (2.3: 556)
 const FLAME_Y := 416.0
+const VIEW_SHIFT := 40.0           # 3.0: 화면 전체를 위로 끌어올리는 양(px). 늘리면 땅이 넓어지고 하늘이 줄어든다 (0~170)
+const LETTERBOX_TOP_H := 0.0       # 3.0: 위쪽 검은 띠 두께(px). 0이면 없음 (하늘은 가리지 않는다)
+const LETTERBOX_BOTTOM_H := 0.0    # 3.0: 아래쪽 완전 검은 띠 두께(px). 0이면 없음 (지금은 아래 그늘을 쓴다)
+const LETTERBOX_FADE := 48.0       # 3.0: 띠 안쪽으로 부드럽게 번지는 그라데이션 길이(px)
+const BOTTOM_SHADE_H := 150.0      # 3.0: 아래쪽은 검은 띠 대신, 땅 색에서 점점 어두워지는 그늘 (높이 px, 0이면 없음)
+const BOTTOM_SHADE_COLOR := Color(0.05, 0.035, 0.03)   # 그늘 색 (아주 어두운 흙빛)
+const BOTTOM_SHADE_MAX := 0.92     # 맨 아래에서 가장 어두울 때의 진하기 (0~1, 1이면 완전히 가린다)
+const LETTERBOX_H := LETTERBOX_TOP_H   # (UI가 목표 창 위치를 맞출 때 쓰는 값)
 const WALK_SPEED := 170.0
 const RUN_SPEED := 306.0      # 2.3: 걷기의 1.8배 (추격 중에만)
 const CHASER_SPEED := 306.0   # 2.3: 걷기의 1.8배 (닿을 듯 말 듯 따라붙지만, 잡지는 않는다)
@@ -94,6 +102,10 @@ var _bark_queue: Array = []
 var _still: CanvasLayer
 var _chase := {}
 
+## 3.0: 필드를 떠날 때 화면 올림을 되돌린다 (애니메이션·타이틀 화면은 원래 위치로)
+func _exit_tree() -> void:
+	get_viewport().canvas_transform = Transform2D.IDENTITY
+
 func _ready() -> void:
 	area_id = Game.state.area
 	A = AreaData.AREAS[area_id]
@@ -136,6 +148,7 @@ func _build_view() -> void:
 	add_child(_mod)
 	var glow_layer := CanvasLayer.new()
 	glow_layer.layer = 1
+	glow_layer.offset = Vector2(0, -VIEW_SHIFT)   # 3.0: 빛·눈·안내 글씨도 세상과 함께 올린다
 	add_child(glow_layer)
 	_glow_root = Node2D.new()
 	glow_layer.add_child(_glow_root)
@@ -190,6 +203,62 @@ func _build_view() -> void:
 	_black.size = Vector2(1280, 720)
 	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fx_layer.add_child(_black)
+	# 3.0: 영화처럼 검은 띠로 막는다 (지금은 아래쪽만 · 글자·대화창 UI는 그 위에 그려진다)
+	var lb := CanvasLayer.new()
+	lb.layer = 45
+	add_child(lb)
+	for top in [true, false]:
+		var h: float = LETTERBOX_TOP_H if top else LETTERBOX_BOTTOM_H
+		if h <= 0.0:
+			continue
+		var bar := ColorRect.new()
+		bar.color = Color.BLACK
+		bar.position = Vector2(0, 0.0 if top else 720.0 - h)
+		bar.size = Vector2(1280, h)
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lb.add_child(bar)
+		# 띠 안쪽 가장자리를 그라데이션으로 번지게 해서 뚝 잘린 느낌을 없앤다
+		if LETTERBOX_FADE > 0.0:
+			var g := Gradient.new()
+			g.set_color(0, Color(0, 0, 0, 1))
+			g.set_color(1, Color(0, 0, 0, 0))
+			g.add_point(0.45, Color(0, 0, 0, 0.55))
+			var gt := GradientTexture2D.new()
+			gt.gradient = g
+			gt.width = 4
+			gt.height = 64
+			gt.fill_from = Vector2(0, 0) if top else Vector2(0, 1)
+			gt.fill_to = Vector2(0, 1) if top else Vector2(0, 0)
+			var fade := TextureRect.new()
+			fade.texture = gt
+			fade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			fade.stretch_mode = TextureRect.STRETCH_SCALE
+			fade.size = Vector2(1280, LETTERBOX_FADE)
+			fade.position = Vector2(0, h if top else 720.0 - h - LETTERBOX_FADE)
+			fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			lb.add_child(fade)
+	# 3.0: 아래쪽 그늘 — 땅이 아래로 갈수록 어둠에 잠긴다 (완전 검정 아님)
+	if BOTTOM_SHADE_H > 0.0:
+		var c := BOTTOM_SHADE_COLOR
+		var g2 := Gradient.new()
+		g2.set_color(0, Color(c.r, c.g, c.b, 0.0))
+		g2.set_color(1, Color(c.r, c.g, c.b, BOTTOM_SHADE_MAX))
+		g2.add_point(0.35, Color(c.r, c.g, c.b, BOTTOM_SHADE_MAX * 0.25))
+		g2.add_point(0.7, Color(c.r, c.g, c.b, BOTTOM_SHADE_MAX * 0.7))
+		var gt2 := GradientTexture2D.new()
+		gt2.gradient = g2
+		gt2.width = 4
+		gt2.height = 128
+		gt2.fill_from = Vector2(0, 0)
+		gt2.fill_to = Vector2(0, 1)
+		var shade := TextureRect.new()
+		shade.texture = gt2
+		shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		shade.stretch_mode = TextureRect.STRETCH_SCALE
+		shade.size = Vector2(1280, BOTTOM_SHADE_H)
+		shade.position = Vector2(0, 720.0 - BOTTOM_SHADE_H)
+		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lb.add_child(shade)
 
 func _sky_rect() -> TextureRect:
 	var t := TextureRect.new()
@@ -907,9 +976,9 @@ func _update_shake(delta: float) -> void:
 	if _shake_t > 0:
 		_shake_t -= delta
 		var o := Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake_amp * (_shake_t / 0.6 if _shake_t < 0.6 else 1.0)
-		get_viewport().canvas_transform = Transform2D(0, o)
+		get_viewport().canvas_transform = Transform2D(0, Vector2(0, -VIEW_SHIFT) + o)
 	else:
-		get_viewport().canvas_transform = Transform2D.IDENTITY
+		get_viewport().canvas_transform = Transform2D(0, Vector2(0, -VIEW_SHIFT))
 
 func shake(amount: float) -> void:
 	_shake_t = 0.4 + amount * 0.8
@@ -2262,7 +2331,7 @@ func handle_event(name: String) -> void:
 			shake(1.0)
 			for i in 6:
 				Audio.sfx("glitch", -4)
-				get_viewport().canvas_transform = Transform2D(0, Vector2(randf_range(-30, 30), randf_range(-6, 6)))
+				get_viewport().canvas_transform = Transform2D(0, Vector2(randf_range(-30, 30), randf_range(-6, 6) - VIEW_SHIFT))
 				_red.color = Color(randf(), 0.1, randf() * 0.6, 0.35)
 				await get_tree().create_timer(0.09).timeout
 				_red.color.a = 0.0
@@ -2535,7 +2604,9 @@ func _seal_shadow_in() -> void:
 	var x: float = A.objects[0].x if A.has("objects") else 1800.0
 	Audio.sfx("whoosh", -2)
 	var sh := _char_sprite(CHAR_DIR + "adukshini_front.png")
-	sh.scale = Vector2(1.1, 1.1)
+	# 3.0: 화면을 올린 만큼 갓 끝이 화면 위에서 잘리지 않게 크기를 맞춘다 (최대 1.1배)
+	var ss := minf(1.1, (GROUND_Y + 10.0 - VIEW_SHIFT - 14.0) / 504.0 / 1.025)
+	sh.scale = Vector2(ss, ss)
 	sh.position = Vector2(x, GROUND_Y + 10)
 	sh.modulate = Color(0.015, 0.015, 0.05, 0.0)
 	sh.z_index = -30          # 먼 숲(-50)보다 앞, 봉인석(-20)보다 뒤
@@ -2544,8 +2615,8 @@ func _seal_shadow_in() -> void:
 	tw.tween_property(sh, "modulate:a", 0.93, 3.0)
 	# 숨 쉬듯 아주 조금 부풀었다 줄었다
 	var br := sh.create_tween().set_loops()
-	br.tween_property(sh, "scale", Vector2(1.12, 1.125), 2.2).set_trans(Tween.TRANS_SINE)
-	br.tween_property(sh, "scale", Vector2(1.1, 1.1), 2.2).set_trans(Tween.TRANS_SINE)
+	br.tween_property(sh, "scale", Vector2(ss * 1.018, ss * 1.023), 2.2).set_trans(Tween.TRANS_SINE)
+	br.tween_property(sh, "scale", Vector2(ss, ss), 2.2).set_trans(Tween.TRANS_SINE)
 	var smokes := [
 		_aduk_smoke(Vector2(x, GROUND_Y - 300), Vector2(200, 260), 70, 0.55, -31, 1.6, Color(0.18, 0.17, 0.30)),   # 잿빛 테두리
 		_aduk_smoke(Vector2(x, GROUND_Y - 220), Vector2(170, 220), 90, 1.0, -29, 1.4),                            # 몸 둘레 검은 연기
