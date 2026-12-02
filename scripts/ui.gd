@@ -153,6 +153,65 @@ func _build_hud() -> void:
 	_toast.modulate.a = 0
 	_root.add_child(_toast)
 
+## 3.0: 게임을 시작하면 화면 위 가운데에 조작 키를 잠깐 보여 준다 (픽셀 키 + 짧은 말)
+var _start_keys: Control
+func show_start_keys(secs := 10.0) -> void:
+	if is_instance_valid(_start_keys):
+		_start_keys.queue_free()
+	var box := CenterContainer.new()
+	box.position = Vector2(0, 23)   # 왼쪽 위 장소 이름과 같은 높이
+	box.size = Vector2(1280, 46)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var panel := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.04, 0.035, 0.05, 0.55)
+	sb.set_corner_radius_all(6)
+	sb.content_margin_left = 16
+	sb.content_margin_right = 16
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 6
+	panel.add_theme_stylebox_override("panel", sb)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(panel)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	panel.add_child(row)
+	var groups := [
+		[["keys_left", "keys_right"], "이동"],
+		[["keys_e"], "살펴보기 · 말 걸기"],
+		[["keys_i"], "소지품"],
+		[["keys_l"], "대화 기록"],
+	]
+	for gi in groups.size():
+		if gi > 0:
+			var gap := Control.new()
+			gap.custom_minimum_size = Vector2(22, 1)
+			row.add_child(gap)
+		for k in groups[gi][0]:
+			var t := TextureRect.new()
+			t.texture = load("res://assets/ui/%s.png" % k)
+			t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			t.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+			t.custom_minimum_size = Vector2(24, 30)
+			row.add_child(t)
+		var l := Label.new()
+		l.text = " " + groups[gi][1]
+		l.add_theme_font_override("font", Game.font_ui)
+		l.add_theme_font_size_override("font_size", 22)
+		l.add_theme_color_override("font_color", Color("f3ecdc"))
+		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+		l.add_theme_constant_override("outline_size", 6)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_child(l)
+	box.modulate.a = 0.0
+	_root.add_child(box)
+	_start_keys = box
+	var tw := create_tween()
+	tw.tween_property(box, "modulate:a", 1.0, 0.4)
+	tw.tween_interval(secs)
+	tw.tween_property(box, "modulate:a", 0.0, 0.8)
+	tw.tween_callback(box.queue_free)
+
 func set_hud_visible(v: bool) -> void:
 	_loc.visible = v
 	_hints.visible = v
@@ -654,9 +713,13 @@ func _input(event: InputEvent) -> void:
 # =========================================================
 # 오버레이 공통
 # =========================================================
+const OVERLAY_SCALE := 0.75   # 3.0: 소지품 창 · 대화 기록 창 크기 (1.0 = 화면 가득)
+var _ov_dim: ColorRect
+
 func _open_overlay(kind: String) -> void:
 	for c in _ov.get_children():
 		c.queue_free()
+	_ov.scale = Vector2.ONE
 	overlay = kind
 	_ov.visible = true
 	_ov.modulate.a = 0
@@ -666,6 +729,18 @@ func _open_overlay(kind: String) -> void:
 	dim.color = Color(0.02, 0.02, 0.04, 0.78)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_ov.add_child(dim)
+	_ov_dim = dim
+
+## 3.0: 창을 화면 가운데 기준으로 줄인다 (뒤의 어두운 막은 화면 전체를 그대로 덮음)
+func _shrink_overlay(s: float) -> void:
+	if s >= 0.999:
+		return
+	_ov.pivot_offset = Vector2(640, 360)
+	_ov.scale = Vector2(s, s)
+	if is_instance_valid(_ov_dim):
+		_ov_dim.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		_ov_dim.position = Vector2(640 - 640 / s, 360 - 360 / s) - Vector2(4, 4)
+		_ov_dim.size = Vector2(1280 / s, 720 / s) + Vector2(8, 8)
 
 func close_overlay() -> void:
 	if overlay == "":
@@ -921,6 +996,7 @@ class MapView extends Control:
 ## mode: "game"(진행 중), "title"(타이틀), "summary"(챕터 끝)
 func open_collection(mode := "game") -> void:
 	_open_overlay("collection")
+	_shrink_overlay(OVERLAY_SCALE)
 	_ov_mode = mode
 	Audio.sfx("paper", -4)
 	_ov_items = Game.state.items if mode != "title" else Game.collection()
@@ -1179,6 +1255,7 @@ func _bk(x: float, y: float) -> Vector2:
 
 func open_log() -> void:
 	_open_overlay("log")
+	_shrink_overlay(OVERLAY_SCALE)
 	Audio.sfx("paper", -6)
 	_log_rows.clear()
 	# 오른쪽 초상 (책 그림의 창 뒤에 깔린다)

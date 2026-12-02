@@ -5,6 +5,9 @@ const GROUND_Y := 566.0   # 3.0: 캐릭터가 서는 선 10px 더 내림 (2.3: 5
 const FLAME_Y := 416.0
 const NPC_WALK_SPEED := 40.0       # 3.0: 할머니 등 돌아다니는 NPC 걷는 속도(px/초)
 const NPC_STEP_PX := 6.5           # 3.0: NPC가 이만큼(px) 움직일 때마다 걷기 그림 1장 넘김 (작을수록 발이 빨라짐)
+const GROUND_TOP_SHADE := 0.4      # 3.0: 땅 윗부분(물체와 땅이 만나는 곳)을 짙게 하는 정도 (0이면 없음, 1이면 아주 진함)
+const GROUND_TOP_SHADE_H := 90.0   # 3.0: 그 짙은 부분이 아래로 번지는 높이(px)
+const CAM_ZOOM := 0.88             # 3.0: 카메라를 뒤로 뺀 정도 (1.0 = 원래, 작을수록 넓게 보임). 서는 선 높이는 그대로
 const VIEW_SHIFT := 40.0           # 3.0: 화면 전체를 위로 끌어올리는 양(px). 늘리면 땅이 넓어지고 하늘이 줄어든다 (0~170)
 const LETTERBOX_TOP_H := 0.0       # 3.0: 위쪽 검은 띠 두께(px). 0이면 없음 (하늘은 가리지 않는다)
 const LETTERBOX_BOTTOM_H := 0.0    # 3.0: 아래쪽 완전 검은 띠 두께(px). 0이면 없음 (지금은 아래 그늘을 쓴다)
@@ -138,6 +141,46 @@ func _tex_of(path: String) -> Texture2D:
 		_tex[path] = load(path)
 	return _tex[path]
 
+## 3.0: 카메라를 뒤로 빼도 위에서 늘어진 가지(hang_*)는 화면 맨 위에 붙어 있게 올려 준다
+func _pin_hanging_to_top(view: Node) -> void:
+	if CAM_ZOOM >= 0.999:
+		return
+	var z := CAM_ZOOM
+	var gy := GROUND_Y - VIEW_SHIFT
+	for n in view.find_children("*", "Sprite2D", true, false):
+		var sp := n as Sprite2D
+		if sp.texture == null or not "hang_" in sp.texture.resource_path:
+			continue
+		var top: float = sp.position.y + (sp.offset.y if not sp.centered else -sp.texture.get_height() / 2.0) * sp.scale.y
+		var want: float = (top - VIEW_SHIFT - gy * (1.0 - z) + z * VIEW_SHIFT) / z
+		sp.position.y += want - top
+
+## 3.0: 땅 윗부분을 살짝 짙게 — 물체마다 그림자를 다는 대신 땅에 무게를 준다 (땅 그림 위에만 얹힘)
+func _add_ground_top_shade(view: Node) -> void:
+	if GROUND_TOP_SHADE <= 0.0:
+		return
+	var ground := view.get_node_or_null("땅")
+	if ground == null:
+		return
+	var c := Color(0.05, 0.035, 0.03)
+	var g := Gradient.new()
+	g.set_color(0, Color(c, GROUND_TOP_SHADE))
+	g.set_color(1, Color(c, 0.0))
+	g.add_point(0.4, Color(c, GROUND_TOP_SHADE * 0.55))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.width = 4
+	gt.height = 64
+	gt.fill_from = Vector2(0, 0)
+	gt.fill_to = Vector2(0, 1)
+	var sp := Sprite2D.new()
+	sp.texture = gt
+	sp.centered = false
+	var w := float(A.get("width", 3000)) + 1600.0
+	sp.position = Vector2(-800, 517.0 + 6.0)   # 땅 그림 윗선(517) 바로 아래부터
+	sp.scale = Vector2(w / 4.0, GROUND_TOP_SHADE_H / 64.0)
+	ground.add_child(sp)
+
 func _build_view() -> void:
 	var sky_layer := CanvasLayer.new()
 	sky_layer.layer = -10
@@ -154,6 +197,7 @@ func _build_view() -> void:
 	glow_layer.layer = 1
 	glow_layer.offset = Vector2(0, -VIEW_SHIFT)   # 3.0: 빛·눈·안내 글씨도 세상과 함께 올린다
 	add_child(glow_layer)
+	_glow_layer = glow_layer
 	_glow_root = Node2D.new()
 	glow_layer.add_child(_glow_root)
 	var sid: String = A.get("scenery", area_id)
@@ -162,6 +206,8 @@ func _build_view() -> void:
 	add_child(view)
 	move_child(view, 0)
 	_view = view
+	_pin_hanging_to_top(view)
+	_add_ground_top_shade(view)
 	_scene = {"layers": view.layers(), "conds": view.conds(), "lights": view.lights(),
 		"fx": {"leaves": view.leaves, "fireflies": view.fireflies, "embers": view.embers}}
 	_layers = _scene.layers
@@ -906,9 +952,9 @@ var _bench_dy := 0.0
 var _prev_px := -1.0    # 평상에 앉았을 때 올려 그릴 높이   # 0 이상이면 카메라가 그 자리를 비춘다 (뒤돌아보기 등)
 
 func _update_camera(snap: bool) -> void:
-	var target := clampf(px - 640 + facing * 110, 0, W - 1280)
+	var target := _cam_clamp(px - 640 + facing * 110)
 	if _cam_hold >= 0.0:
-		target = clampf(_cam_hold, 0, W - 1280)
+		target = _cam_clamp(_cam_hold)
 	cam_x = target if snap else lerpf(cam_x, target, clampf(get_process_delta_time() * 3.0, 0, 1))
 	var cx := roundf(cam_x)
 	for pair in _layers:
@@ -992,9 +1038,27 @@ func _update_shake(delta: float) -> void:
 	if _shake_t > 0:
 		_shake_t -= delta
 		var o := Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake_amp * (_shake_t / 0.6 if _shake_t < 0.6 else 1.0)
-		get_viewport().canvas_transform = Transform2D(0, Vector2(0, -VIEW_SHIFT) + o)
+		get_viewport().canvas_transform = _zoom_xf(o)
 	else:
-		get_viewport().canvas_transform = Transform2D(0, Vector2(0, -VIEW_SHIFT))
+		get_viewport().canvas_transform = _zoom_xf(Vector2.ZERO)
+	if _glow_layer:
+		_glow_layer.transform = _zoom_xf(Vector2.ZERO)
+
+var _glow_layer: CanvasLayer
+## 3.0: 카메라를 뒤로 뺀 화면 변환 — 서는 선을 화면의 같은 높이에 두고, 가운데 기준으로 줄인다
+func _zoom_xf(o: Vector2) -> Transform2D:
+	var z := CAM_ZOOM
+	var gy := GROUND_Y - VIEW_SHIFT
+	return Transform2D(Vector2(z, 0), Vector2(0, z), Vector2(640.0 * (1.0 - z), gy * (1.0 - z) - z * VIEW_SHIFT) + o * z)
+
+## 카메라가 화면 밖(지도 바깥)을 보여 주지 않게 멈추는 범위
+func _cam_clamp(t: float) -> float:
+	var m := 640.0 / CAM_ZOOM - 640.0
+	var lo := m
+	var hi := W - 1280.0 - m
+	if hi < lo:
+		return (W - 1280.0) / 2.0
+	return clampf(t, lo, hi)
 
 func shake(amount: float) -> void:
 	_shake_t = 0.4 + amount * 0.8
@@ -1799,7 +1863,7 @@ func handle_event(name: String) -> void:
 		print("[ev] ", name)
 	match name:
 		"hint_move":
-			pass   # 3.0: 시작 안내 글자 없앰 (E 키가 대상 위에 직접 뜬다)
+			UI.show_start_keys(10.0)   # 3.0: 시작할 때 화면 위 가운데에 조작 키를 잠깐 보여 준다
 		"hint_horse":
 			UI.toast("R  말에 타기 · 내리기", 4.5)
 			_refresh_hints()
@@ -2832,7 +2896,7 @@ func _rocks_fall() -> void:
 		r.scale = Vector2(s, s)
 		var x := x0 + randf_range(0, 190)
 		r.position = Vector2(x, randf_range(-120, -20))
-		r.z_index = 4
+		r.z_index = -6   # 3.0: 떨어진 돌은 말·사람 뒤에 (말이 돌 위로 지나가 보이게)
 		_world.add_child(r)
 		var tw := create_tween()
 		tw.tween_interval(i * 0.09)

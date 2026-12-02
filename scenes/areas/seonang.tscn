@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://scripts/area_view.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/area_layer.gd" id="2"]
@@ -12,7 +12,6 @@
 [ext_resource type="Texture2D" path="res://assets/scenery/pine_m_0.png" id="10"]
 [ext_resource type="Texture2D" path="res://assets/scenery/deadtree_2.png" id="11"]
 [ext_resource type="Texture2D" path="res://assets/scenery/tree_b_3.png" id="12"]
-[ext_resource type="Texture2D" path="res://assets/scenery/shadow.png" id="13"]
 [ext_resource type="Texture2D" path="res://assets/scenery/deadtree_1.png" id="14"]
 [ext_resource type="Texture2D" path="res://assets/scenery/tree_a_0.png" id="15"]
 [ext_resource type="Texture2D" path="res://assets/scenery/tree_a_3.png" id="16"]
@@ -274,12 +273,6 @@ script = ExtResource("2")
 factor = 1.0
 z_index = -20
 
-[node name="나무_1_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(369, 551)
-scale = Vector2(0.670, 0.486)
-texture = ExtResource("13")
-z_index = -1
-
 [node name="나무_1" type="Sprite2D" parent="인물뒤"]
 position = Vector2(369, 548)
 scale = Vector2(0.455, 0.455)
@@ -287,12 +280,6 @@ texture = ExtResource("12")
 centered = false
 offset = Vector2(-210, -700)
 material = ExtResource("9")
-
-[node name="마른나무_7_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(888, 551)
-scale = Vector2(1.048, 0.563)
-texture = ExtResource("13")
-z_index = -1
 
 [node name="마른나무_7" type="Sprite2D" parent="인물뒤"]
 position = Vector2(888, 548)
@@ -303,12 +290,6 @@ offset = Vector2(-301, -751)
 flip_h = true
 material = ExtResource("9")
 
-[node name="나무_2_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(1203, 551)
-scale = Vector2(0.600, 0.472)
-texture = ExtResource("13")
-z_index = -1
-
 [node name="나무_2" type="Sprite2D" parent="인물뒤"]
 position = Vector2(1203, 548)
 scale = Vector2(0.44, 0.44)
@@ -317,12 +298,6 @@ centered = false
 offset = Vector2(-194, -675)
 flip_h = true
 material = ExtResource("9")
-
-[node name="나무_3_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(1947, 551)
-scale = Vector2(0.606, 0.473)
-texture = ExtResource("13")
-z_index = -1
 
 [node name="나무_3" type="Sprite2D" parent="인물뒤"]
 position = Vector2(1947, 548)
@@ -333,12 +308,6 @@ offset = Vector2(-182, -633)
 flip_h = true
 material = ExtResource("9")
 
-[node name="마른나무_8_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(2332, 551)
-scale = Vector2(0.984, 0.550)
-texture = ExtResource("13")
-z_index = -1
-
 [node name="마른나무_8" type="Sprite2D" parent="인물뒤"]
 position = Vector2(2332, 548)
 scale = Vector2(0.465, 0.465)
@@ -347,13 +316,6 @@ centered = false
 offset = Vector2(-301, -751)
 flip_h = true
 material = ExtResource("9")
-
-[node name="cairn_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(2950, 553)
-scale = Vector2(0.779, 0.508)
-texture = ExtResource("13")
-z_index = -1
-metadata/hide_if = "looked_back_stone"
 
 [node name="cairn" type="Sprite2D" parent="인물뒤"]
 position = Vector2(2950, 550)
@@ -364,13 +326,6 @@ offset = Vector2(-222, -414)
 metadata/key = "cairn"
 metadata/hide_if = "looked_back_stone"
 
-[node name="cairn_head_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(2950, 553)
-scale = Vector2(0.779, 0.508)
-texture = ExtResource("13")
-z_index = -1
-metadata/show_if = "looked_back_stone"
-
 [node name="cairn_head" type="Sprite2D" parent="인물뒤"]
 position = Vector2(2950, 550)
 scale = Vector2(0.5, 0.5)
@@ -380,12 +335,6 @@ offset = Vector2(-222, -414)
 metadata/key = "cairn_head"
 metadata/show_if = "looked_back_stone"
 
-[node name="마른신목_금줄끊어짐_1_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(3200, 551)
-scale = Vector2(1.608, 0.677)
-texture = ExtResource("13")
-z_index = -1
-
 [node name="마른신목_금줄끊어짐_1" type="Sprite2D" parent="인물뒤"]
 position = Vector2(3200, 548)
 scale = Vector2(0.5, 0.5)
@@ -394,24 +343,12 @@ centered = false
 offset = Vector2(-458, -953)
 material = ExtResource("9")
 
-[node name="돌탑_1_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(3420, 551)
-scale = Vector2(0.517, 0.455)
-texture = ExtResource("13")
-z_index = -1
-
 [node name="돌탑_1" type="Sprite2D" parent="인물뒤"]
 position = Vector2(3420, 548)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("20")
 centered = false
 offset = Vector2(-147, -315)
-
-[node name="나무_4_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(3800, 551)
-scale = Vector2(0.737, 0.500)
-texture = ExtResource("13")
-z_index = -1
 
 [node name="나무_4" type="Sprite2D" parent="인물뒤"]
 position = Vector2(3800, 548)
@@ -421,24 +358,12 @@ centered = false
 offset = Vector2(-210, -700)
 material = ExtResource("9")
 
-[node name="장승_얼굴깎임_1_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(4265, 549)
-scale = Vector2(0.974, 0.548)
-texture = ExtResource("13")
-z_index = -1
-
 [node name="장승_얼굴깎임_1" type="Sprite2D" parent="인물뒤"]
 position = Vector2(4265, 546)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("21")
 centered = false
 offset = Vector2(-277, -432)
-
-[node name="소나무_중_5_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(4600, 551)
-scale = Vector2(1.566, 0.668)
-texture = ExtResource("13")
-z_index = -1
 
 [node name="소나무_중_5" type="Sprite2D" parent="인물뒤"]
 position = Vector2(4600, 548)

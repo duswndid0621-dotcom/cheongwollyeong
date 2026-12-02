@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/area_view.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/area_layer.gd" id="2"]
@@ -7,7 +7,6 @@
 [ext_resource type="Texture2D" path="res://assets/scenery/ground_stone.png" id="5"]
 [ext_resource type="Texture2D" path="res://assets/scenery/earthwall_a.png" id="6"]
 [ext_resource type="Texture2D" path="res://assets/scenery/gate_hongsal.png" id="7"]
-[ext_resource type="Texture2D" path="res://assets/scenery/shadow.png" id="8"]
 [ext_resource type="Texture2D" path="res://assets/scenery/puddle_1.png" id="9"]
 [ext_resource type="Texture2D" path="res://assets/scenery/mat.png" id="10"]
 [ext_resource type="Texture2D" path="res://assets/scenery/exam_hall.png" id="11"]
@@ -101,12 +100,6 @@ offset = Vector2(-386, -252)
 modulate = Color(0.7, 0.72, 0.8, 1)
 z_index = -10
 
-[node name="홍살문_1_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(300, 551)
-scale = Vector2(1.475, 0.650)
-texture = ExtResource("8")
-z_index = -1
-
 [node name="홍살문_1" type="Sprite2D" parent="인물뒤"]
 position = Vector2(300, 548)
 scale = Vector2(0.5, 0.5)
@@ -176,12 +169,6 @@ offset = Vector2(-96, -41)
 z_index = 14
 metadata/key = "mat_1000"
 
-[node name="과거시험장_1_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(1150, 551)
-scale = Vector2(3.705, 0.900)
-texture = ExtResource("8")
-z_index = -1
-
 [node name="과거시험장_1" type="Sprite2D" parent="인물뒤"]
 position = Vector2(1150, 548)
 scale = Vector2(0.5, 0.5)
@@ -205,12 +192,6 @@ centered = false
 offset = Vector2(-386, -252)
 modulate = Color(0.7, 0.72, 0.8, 1)
 z_index = -10
-
-[node name="시험장책상_1_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(1500, 554)
-scale = Vector2(0.587, 0.469)
-texture = ExtResource("8")
-z_index = 15
 
 [node name="시험장책상_1" type="Sprite2D" parent="인물뒤"]
 position = Vector2(1500, 551)
@@ -271,12 +252,6 @@ texture = ExtResource("9")
 centered = false
 offset = Vector2(-78, -26)
 z_index = 14
-
-[node name="소나무_중_1_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(2360, 551)
-scale = Vector2(1.118, 0.577)
-texture = ExtResource("8")
-z_index = -1
 
 [node name="소나무_중_1" type="Sprite2D" parent="인물뒤"]
 position = Vector2(2360, 548)

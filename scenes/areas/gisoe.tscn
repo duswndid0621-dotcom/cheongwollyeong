@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/area_view.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/area_layer.gd" id="2"]
@@ -11,7 +11,6 @@
 [ext_resource type="Texture2D" path="res://assets/scenery/deadtree_0.png" id="9"]
 [ext_resource type="Texture2D" path="res://assets/scenery/deadtree_2.png" id="10"]
 [ext_resource type="Texture2D" path="res://assets/scenery/tree_b_3.png" id="11"]
-[ext_resource type="Texture2D" path="res://assets/scenery/shadow.png" id="12"]
 [ext_resource type="Texture2D" path="res://assets/scenery/tree_a_3.png" id="13"]
 [ext_resource type="Texture2D" path="res://assets/scenery/reed_1.png" id="14"]
 [ext_resource type="Texture2D" path="res://assets/scenery/rock_s_2.png" id="15"]
@@ -466,12 +465,6 @@ script = ExtResource("2")
 factor = 1.0
 z_index = -20
 
-[node name="나무_1_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(221, 551)
-scale = Vector2(0.663, 0.485)
-texture = ExtResource("12")
-z_index = -1
-
 [node name="나무_1" type="Sprite2D" parent="인물뒤"]
 position = Vector2(221, 548)
 scale = Vector2(0.45, 0.45)
@@ -480,12 +473,6 @@ centered = false
 offset = Vector2(-210, -700)
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
-
-[node name="마른나무_35_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(593, 551)
-scale = Vector2(1.700, 0.695)
-texture = ExtResource("12")
-z_index = -1
 
 [node name="마른나무_35" type="Sprite2D" parent="인물뒤"]
 position = Vector2(593, 548)
@@ -496,12 +483,6 @@ offset = Vector2(-470, -716)
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
 
-[node name="마른나무_36_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(1093, 551)
-scale = Vector2(1.304, 0.615)
-texture = ExtResource("12")
-z_index = -1
-
 [node name="마른나무_36" type="Sprite2D" parent="인물뒤"]
 position = Vector2(1093, 548)
 scale = Vector2(0.515, 0.515)
@@ -510,12 +491,6 @@ centered = false
 offset = Vector2(-360, -650)
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
-
-[node name="마른나무_37_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(1516, 551)
-scale = Vector2(1.420, 0.638)
-texture = ExtResource("12")
-z_index = -1
 
 [node name="마른나무_37" type="Sprite2D" parent="인물뒤"]
 position = Vector2(1516, 548)
@@ -526,12 +501,6 @@ offset = Vector2(-470, -716)
 flip_h = true
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
-
-[node name="나무_2_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(1827, 551)
-scale = Vector2(0.651, 0.482)
-texture = ExtResource("12")
-z_index = -1
 
 [node name="나무_2" type="Sprite2D" parent="인물뒤"]
 position = Vector2(1827, 548)
@@ -551,12 +520,6 @@ centered = false
 offset = Vector2(-118, -176)
 flip_h = true
 
-[node name="마른나무_38_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(2416, 551)
-scale = Vector2(1.342, 0.623)
-texture = ExtResource("12")
-z_index = -1
-
 [node name="마른나무_38" type="Sprite2D" parent="인물뒤"]
 position = Vector2(2416, 548)
 scale = Vector2(0.53, 0.53)
@@ -567,12 +530,6 @@ flip_h = true
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
 
-[node name="마른나무_39_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(2738, 551)
-scale = Vector2(1.101, 0.574)
-texture = ExtResource("12")
-z_index = -1
-
 [node name="마른나무_39" type="Sprite2D" parent="인물뒤"]
 position = Vector2(2738, 548)
 scale = Vector2(0.435, 0.435)
@@ -581,12 +538,6 @@ centered = false
 offset = Vector2(-360, -650)
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
-
-[node name="마른나무_40_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(3144, 551)
-scale = Vector2(1.783, 0.712)
-texture = ExtResource("12")
-z_index = -1
 
 [node name="마른나무_40" type="Sprite2D" parent="인물뒤"]
 position = Vector2(3144, 548)
@@ -598,12 +549,6 @@ flip_h = true
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
 
-[node name="마른나무_41_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(3643, 551)
-scale = Vector2(1.535, 0.662)
-texture = ExtResource("12")
-z_index = -1
-
 [node name="마른나무_41" type="Sprite2D" parent="인물뒤"]
 position = Vector2(3643, 548)
 scale = Vector2(0.465, 0.465)
@@ -614,12 +559,6 @@ flip_h = true
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
 
-[node name="마른나무_42_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(3962, 551)
-scale = Vector2(1.111, 0.576)
-texture = ExtResource("12")
-z_index = -1
-
 [node name="마른나무_42" type="Sprite2D" parent="인물뒤"]
 position = Vector2(3962, 548)
 scale = Vector2(0.525, 0.525)
@@ -628,12 +567,6 @@ centered = false
 offset = Vector2(-301, -751)
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
-
-[node name="마른나무_43_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(4471, 551)
-scale = Vector2(1.253, 0.605)
-texture = ExtResource("12")
-z_index = -1
 
 [node name="마른나무_43" type="Sprite2D" parent="인물뒤"]
 position = Vector2(4471, 548)
@@ -645,12 +578,6 @@ flip_h = true
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
 
-[node name="나무_3_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(4795, 551)
-scale = Vector2(0.714, 0.495)
-texture = ExtResource("12")
-z_index = -1
-
 [node name="나무_3" type="Sprite2D" parent="인물뒤"]
 position = Vector2(4795, 548)
 scale = Vector2(0.485, 0.485)
@@ -661,12 +588,6 @@ flip_h = true
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
 
-[node name="나무_4_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(5070, 551)
-scale = Vector2(0.574, 0.467)
-texture = ExtResource("12")
-z_index = -1
-
 [node name="나무_4" type="Sprite2D" parent="인물뒤"]
 position = Vector2(5070, 548)
 scale = Vector2(0.45, 0.45)
@@ -676,24 +597,12 @@ offset = Vector2(-182, -633)
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
 
-[node name="작은바위_1_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(5499, 555)
-scale = Vector2(0.423, 0.436)
-texture = ExtResource("12")
-z_index = -1
-
 [node name="작은바위_1" type="Sprite2D" parent="인물뒤"]
 position = Vector2(5499, 552)
 scale = Vector2(0.54, 0.54)
 texture = ExtResource("15")
 centered = false
 offset = Vector2(-112, -147)
-
-[node name="나무_5_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(5705, 551)
-scale = Vector2(0.625, 0.477)
-texture = ExtResource("12")
-z_index = -1
 
 [node name="나무_5" type="Sprite2D" parent="인물뒤"]
 position = Vector2(5705, 548)
@@ -703,12 +612,6 @@ centered = false
 offset = Vector2(-182, -633)
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
-
-[node name="나무_6_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(6119, 551)
-scale = Vector2(0.773, 0.507)
-texture = ExtResource("12")
-z_index = -1
 
 [node name="나무_6" type="Sprite2D" parent="인물뒤"]
 position = Vector2(6119, 548)
@@ -720,12 +623,6 @@ flip_h = true
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
 
-[node name="마른나무_44_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(6454, 551)
-scale = Vector2(1.278, 0.610)
-texture = ExtResource("12")
-z_index = -1
-
 [node name="마른나무_44" type="Sprite2D" parent="인물뒤"]
 position = Vector2(6454, 548)
 scale = Vector2(0.505, 0.505)
@@ -734,12 +631,6 @@ centered = false
 offset = Vector2(-360, -650)
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
-
-[node name="마른나무_45_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(6833, 551)
-scale = Vector2(1.202, 0.594)
-texture = ExtResource("12")
-z_index = -1
 
 [node name="마른나무_45" type="Sprite2D" parent="인물뒤"]
 position = Vector2(6833, 548)
@@ -751,24 +642,12 @@ flip_h = true
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
 
-[node name="작은바위_2_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(7168, 555)
-scale = Vector2(0.408, 0.433)
-texture = ExtResource("12")
-z_index = -1
-
 [node name="작은바위_2" type="Sprite2D" parent="인물뒤"]
 position = Vector2(7168, 552)
 scale = Vector2(0.52, 0.52)
 texture = ExtResource("15")
 centered = false
 offset = Vector2(-112, -147)
-
-[node name="마른나무_46_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(7401, 551)
-scale = Vector2(1.316, 0.617)
-texture = ExtResource("12")
-z_index = -1
 
 [node name="마른나무_46" type="Sprite2D" parent="인물뒤"]
 position = Vector2(7401, 548)
@@ -778,12 +657,6 @@ centered = false
 offset = Vector2(-360, -650)
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
-
-[node name="마른나무_47_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(7819, 551)
-scale = Vector2(1.354, 0.625)
-texture = ExtResource("12")
-z_index = -1
 
 [node name="마른나무_47" type="Sprite2D" parent="인물뒤"]
 position = Vector2(7819, 548)
@@ -795,12 +668,6 @@ flip_h = true
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
 
-[node name="마른나무_48_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(8213, 551)
-scale = Vector2(1.766, 0.709)
-texture = ExtResource("12")
-z_index = -1
-
 [node name="마른나무_48" type="Sprite2D" parent="인물뒤"]
 position = Vector2(8213, 548)
 scale = Vector2(0.535, 0.535)
@@ -809,12 +676,6 @@ centered = false
 offset = Vector2(-470, -716)
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
-
-[node name="마른나무_49_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(8655, 551)
-scale = Vector2(1.420, 0.638)
-texture = ExtResource("12")
-z_index = -1
 
 [node name="마른나무_49" type="Sprite2D" parent="인물뒤"]
 position = Vector2(8655, 548)
@@ -825,12 +686,6 @@ offset = Vector2(-470, -716)
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
 
-[node name="나무_7_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(9041, 551)
-scale = Vector2(0.625, 0.477)
-texture = ExtResource("12")
-z_index = -1
-
 [node name="나무_7" type="Sprite2D" parent="인물뒤"]
 position = Vector2(9041, 548)
 scale = Vector2(0.49, 0.49)
@@ -839,12 +694,6 @@ centered = false
 offset = Vector2(-182, -633)
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
-
-[node name="나무_8_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(9360, 551)
-scale = Vector2(0.676, 0.487)
-texture = ExtResource("12")
-z_index = -1
 
 [node name="나무_8" type="Sprite2D" parent="인물뒤"]
 position = Vector2(9360, 548)
@@ -856,12 +705,6 @@ flip_h = true
 modulate = Color(0.8, 0.78, 0.86, 1)
 material = ExtResource("8")
 
-[node name="작은바위_3_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(9572, 555)
-scale = Vector2(0.353, 0.422)
-texture = ExtResource("12")
-z_index = -1
-
 [node name="작은바위_3" type="Sprite2D" parent="인물뒤"]
 position = Vector2(9572, 552)
 scale = Vector2(0.45, 0.45)
@@ -869,12 +712,6 @@ texture = ExtResource("15")
 centered = false
 offset = Vector2(-112, -147)
 flip_h = true
-
-[node name="마른나무_50_그림자" type="Sprite2D" parent="인물뒤"]
-position = Vector2(9767, 551)
-scale = Vector2(0.984, 0.550)
-texture = ExtResource("12")
-z_index = -1
 
 [node name="마른나무_50" type="Sprite2D" parent="인물뒤"]
 position = Vector2(9767, 548)

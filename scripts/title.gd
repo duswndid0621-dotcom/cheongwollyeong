@@ -44,9 +44,13 @@ func _ready() -> void:
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(title)
 	var logo_tex: Texture2D = load("res://assets/ui/title_logo.png")
-	var lw := 560.0
+	var lw := 373.0   # 3.0: 560 → 2/3 크기
 	var lh := lw * logo_tex.get_height() / logo_tex.get_width()
-	var lpos := Vector2(640 - lw / 2, 150)
+	# 한글 「청월령」을 한자 오른쪽 아래에 붙이고, 둘을 합친 덩어리를 화면 가운데에 둔다
+	var sub_fs := 30
+	var sub_w: float = Game.font_title.get_string_size("청월령", HORIZONTAL_ALIGNMENT_LEFT, -1, sub_fs).x
+	var gap := 14.0
+	var lpos := Vector2(640 - (lw + gap + sub_w) / 2, 263 - lh / 2)   # 예전 제목 가운데 높이에 맞춤
 	# 그림자 (글씨를 배경에서 띄운다)
 	for off in [Vector2(0, 6), Vector2(3, 4), Vector2(-3, 4)]:
 		var sh := TextureRect.new()
@@ -64,16 +68,15 @@ func _ready() -> void:
 	logo.size = Vector2(lw, lh)
 	logo.position = lpos
 	title.add_child(logo)
-	# 한글 읽기 (작게)
+	# 한글 읽기 (작게) — 한자 오른쪽 아래 옆
 	var sub := Label.new()
-	sub.text = "청  월  령"
-	sub.size = Vector2(1280, 40)
-	sub.position = Vector2(0, lpos.y + lh + 4)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.text = "청월령"
 	sub.add_theme_font_override("font", Game.font_title)
-	sub.add_theme_font_size_override("font_size", 28)
+	sub.add_theme_font_size_override("font_size", sub_fs)
+	sub.size = Vector2(sub_w + 4, 44)
+	sub.position = Vector2(lpos.x + lw + gap, lpos.y + lh - 52)
 	_title_style(sub)
-	sub.modulate.a = 0.85
+	sub.modulate.a = 0.9
 	title.add_child(sub)
 	title.modulate.a = 0
 	# 메뉴
